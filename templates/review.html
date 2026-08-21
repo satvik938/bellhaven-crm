@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Bellhaven CRM Review</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 1180px; margin: 32px auto; padding: 0 16px; background:#f6f7f9; color:#1f2937; }
+    h1,h2 { margin-bottom: 10px; }
+    .card { background:white; border:1px solid #ddd; border-radius:10px; padding:18px; margin:14px 0; }
+    .meta { display:grid; grid-template-columns:160px 1fr; gap:6px 10px; margin-bottom:12px; }
+    pre { background:#f3f4f6; padding:12px; overflow:auto; border-radius:8px; white-space:pre-wrap; }
+    button { border:0; border-radius:7px; padding:9px 14px; cursor:pointer; margin-right:8px; }
+    .approve { background:#166534; color:white; }
+    .reject { background:#991b1b; color:white; }
+    .badge { display:inline-block; padding:3px 8px; border-radius:12px; background:#e5e7eb; font-size:12px; }
+    .msg { padding:12px; background:#dcfce7; border-radius:8px; }
+    .err { padding:12px; background:#fee2e2; border-radius:8px; }
+    .small { font-size:13px; color:#6b7280; }
+  </style>
+</head>
+<body>
+  <h1>Bellhaven CRM Reconciliation Review</h1>
+  <p>Nothing writes to the CRM until you click <strong>Approve</strong>.</p>
+
+  {% if message %}<div class="msg">{{ message }}</div>{% endif %}
+  {% if error %}<div class="err">{{ error }}</div>{% endif %}
+
+  <h2>Pending proposals ({{ pending|length }})</h2>
+
+  {% for p in pending %}
+  <div class="card">
+    <div class="meta">
+      <strong>Proposal</strong><span>#{{ p.id }}</span>
+      <strong>Facility</strong><span>{{ p.facility_name }}</span>
+      <strong>Action</strong><span><span class="badge">{{ p.action }}</span></span>
+      <strong>Reason</strong><span>{{ p.title }}</span>
+      <strong>CRM target</strong><span>{{ p.target_account_id or "new account" }}</span>
+    </div>
+
+    <details>
+      <summary><strong>Evidence</strong></summary>
+      <pre>{{ p.evidence | tojson(indent=2) }}</pre>
+    </details>
+
+    <details>
+      <summary><strong>Exact proposed API payload</strong></summary>
+      <pre>{{ p.payload | tojson(indent=2) }}</pre>
+    </details>
+
+    <form method="post" action="/approve/{{ p.id }}" style="display:inline">
+      <button class="approve" type="submit">Approve & Write to CRM</button>
+    </form>
+    <form method="post" action="/reject/{{ p.id }}" style="display:inline">
+      <button class="reject" type="submit">Reject</button>
+    </form>
+  </div>
+  {% else %}
+    <div class="card">No pending proposals.</div>
+  {% endfor %}
+
+  <h2>Recent decisions</h2>
+  {% for p in decided %}
+  <div class="card">
+    <strong>#{{ p.id }} — {{ p.facility_name }}</strong>
+    <span class="badge">{{ p.status }}</span>
+    <div class="small">{{ p.action }} · {{ p.title }}</div>
+  </div>
+  {% else %}
+  <div class="card">No decisions yet.</div>
+  {% endfor %}
+</body>
+</html>

@@ -1,0 +1,29 @@
+name: Daily Bellhaven CRM reconciliation
+
+on:
+  schedule:
+    - cron: "0 10 * * *"   # 10:00 UTC every day
+  workflow_dispatch:
+
+jobs:
+  generate-review-proposals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Generate proposals
+        env:
+          CRM_API_TOKEN: bh_6tDidxadVb91v8MmFTj5Hg
+          CRM_BASE_URL: https://analyst-assessment-production.up.railway.app/api/v1
+          WEBSITE_BASE_URL: https://analyst-assessment-production.up.railway.app
+        run: python pipeline.py
+
+# For the assessment this file demonstrates the intended schedule.
+# The local SQLite review DB is intentionally not committed.
+# In a real production deployment, proposal/decision state would live in a durable DB.
